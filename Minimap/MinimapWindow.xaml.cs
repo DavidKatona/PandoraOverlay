@@ -21,8 +21,9 @@ namespace PandoraOverlay;
 /// (MinimapWindow.Friends.cs). The edit-mode right-click menu adds, tracks,
 /// copies and removes waypoints, tracks friends, and carries share-a-spot; a
 /// heading + speed pill sits bottom-right. An optional heatmap
-/// layer (HeatmapEnabled) blends the site's pre-rendered activity image over
-/// the map, delivered by PollService's slow timer. A breadcrumb trail
+/// layer (HeatmapEnabled) lays the heat of the site's pre-rendered activity
+/// image over the map (lifted out of its grey map, HeatmapLift), delivered by
+/// PollService's slow timer. A breadcrumb trail
 /// (MinimapTrailMinutes) draws the recent path and a scale bar
 /// (MinimapScaleBarEnabled) sits bottom-left — both computed locally. A pure
 /// consumer of the shared PollService stream — it never makes requests of

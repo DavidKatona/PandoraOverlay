@@ -11,8 +11,9 @@ namespace PandoraOverlay;
 /// it, in the edit colour, so the borders can be looked over without
 /// walking the island. Same class as MinimapWindow.xaml.cs, split for
 /// reading; see CLAUDE.md.
-/// The pill sits top-right because that is the one free corner (owner's
-/// choice): the heatmap's caption owns the top-left, the scale bar and the
+/// The pill sits top-right because that was the one free corner (owner's
+/// choice): the heatmap's caption owned the top-left (until Nov 24 2026, when
+/// the heat was lifted out without it, HeatmapLift), the scale bar and the
 /// speed pill the bottom.
 /// </summary>
 public partial class MinimapWindow

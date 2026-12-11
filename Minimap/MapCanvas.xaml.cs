@@ -68,6 +68,9 @@ public partial class MapCanvas : UserControl
         return bmp;
     });
 
+    /// <summary>The bundled island picture, for the heat layer's grey backing (HeatmapPicture).</summary>
+    internal static BitmapSource IslandPicture => Island.Value;
+
     private readonly TranslateTransform _mapTranslate = new();   // the map and everything in map space
     private readonly RotateTransform _arrowRotate = new();
     private readonly TranslateTransform _arrowTranslate = new();
@@ -279,31 +282,17 @@ public partial class MapCanvas : UserControl
 
     // ---- Layers ---------------------------------------------------------------
 
-    /// <summary>The site's heatmap picture over the map at 55%; null — or bytes that don't decode — hides the layer.</summary>
+    /// <summary>
+    /// The heat lifted out of the site's heatmap picture, on a grey of our map
+    /// under its footprint, at 55% (HeatmapPicture, which bakes both in: the
+    /// image is drawn at full opacity); null, bytes that don't decode, or a
+    /// picture the lift can't separate hide the layer.
+    /// </summary>
     public void ShowHeatmap(byte[]? png)
     {
-        if (png is null)
-        {
-            HeatmapImage.Visibility = Visibility.Collapsed;
-            HeatmapImage.Source = null;
-            return;
-        }
-        try
-        {
-            using var stream = new MemoryStream(png);
-            var bmp = new BitmapImage();
-            bmp.BeginInit();
-            bmp.CacheOption = BitmapCacheOption.OnLoad;
-            bmp.StreamSource = stream;
-            bmp.EndInit();
-            bmp.Freeze();
-            HeatmapImage.Source = bmp;
-            HeatmapImage.Visibility = Visibility.Visible;
-        }
-        catch
-        {
-            HeatmapImage.Visibility = Visibility.Collapsed; // undecodable image: keep the map usable
-        }
+        var layer = png is null ? null : HeatmapPicture.For(png);
+        HeatmapImage.Source = layer;
+        HeatmapImage.Visibility = layer is null ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>

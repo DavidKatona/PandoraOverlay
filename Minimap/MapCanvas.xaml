@@ -13,13 +13,16 @@
             <Image x:Name="MapImage" x:FieldModifier="private"
                    Stretch="Fill"
                    RenderOptions.BitmapScalingMode="HighQuality"/>
-            <!-- The site's pre-rendered heatmap: an opaque PNG (grayscale map +
-                 blobs + caption baked in), blended at the same 55% the
-                 live-map page uses. Sized and translated in lockstep with
-                 MapImage. -->
+            <!-- The site's pre-rendered heatmap, the heat alone: lifted out of
+                 its opaque PNG (grey map + blobs + caption baked in) by
+                 HeatmapLift and laid on a grey of our own map only under its
+                 footprint, so the weak blue-green end reads on the forest and
+                 the rest of the map keeps its colours. The site's 55% is baked
+                 into the picture with the grey (the owner, Nov 24 2026), so the
+                 image is drawn at full opacity. Sized and translated in lockstep
+                 with MapImage. -->
             <Image x:Name="HeatmapImage" x:FieldModifier="private"
                    Stretch="Fill"
-                   Opacity="0.55"
                    Visibility="Collapsed"
                    RenderOptions.BitmapScalingMode="HighQuality"/>
             <!-- The zone layers (the map's Layers menu; never on the minimap):
