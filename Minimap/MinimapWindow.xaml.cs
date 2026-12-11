@@ -35,7 +35,20 @@ namespace PandoraOverlay;
 public partial class MinimapWindow : OverlayWindowBase
 {
     private const double MinZoom = 1.25;
-    private const double MaxZoom = 6;        // source map is 1000 px — the top of the range upscales slightly
+
+    /// <summary>
+    /// The centered zoom's top, from the map picture's own pixels: as sharp as
+    /// the 6× cap was on the site's 1000 px picture (about 1.7 of the map's
+    /// units per picture pixel), so a sharper picture zooms further: 12× on the
+    /// 2000 px one (tools/base-map). The owner, Dec 11 2026: on the new map 6×
+    /// "feels like we are zoomed out more". Settings' zoom slider reads it too.
+    /// </summary>
+    internal static double MaxZoom => Math.Max(MinZoom, MapViewport.ZoomForDensity(MapSize, MapCanvas.PicturePixels, UnitsPerPicturePixel));
+
+    private const double UnitsPerPicturePixel = 6 * MapSize / 1000;
+
+    /// <summary>A centered zoom as the footer and Settings show it: two decimals under 10×, one from 10× up, so it is never longer than "5.75×" (Settings' value slot is 46 px wide in every theme).</summary>
+    internal static string ZoomText(double zoom) => zoom >= 10 ? $"{zoom:0.#}×" : $"{zoom:0.##}×";
 
     /// <summary>The map square at 100%: the frame's width minus the 6 px padding and 1 px border each side. MinimapScale multiplies the whole frame.</summary>
     internal const double MapSize = WidgetFrame.Width - 14;

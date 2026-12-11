@@ -137,7 +137,7 @@ public partial class MinimapWindow
             return;
         }
 
-        ModeFooter.Inlines.Add(_centered ? $"centered · {_zoom:0.##}×" : "island view");
+        ModeFooter.Inlines.Add(_centered ? $"centered · {ZoomText(_zoom)}" : "island view");
 
         // A friend first: the one under the cursor, else the tracked one while
         // they are on the map. Navigation only — name, distance, ETA — never

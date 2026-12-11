@@ -212,6 +212,7 @@ public partial class SettingsWindow : Window
         var centered = string.Equals(config.MinimapMode, "centered", StringComparison.OrdinalIgnoreCase);
         ModeCentered.IsChecked = centered;
         ModeIsland.IsChecked = !centered;
+        ZoomSlider.Maximum = MinimapWindow.MaxZoom; // the minimap's own top, from the map picture's pixels
         ZoomSlider.Value = Math.Clamp(config.MinimapZoom, ZoomSlider.Minimum, ZoomSlider.Maximum);
         MinimapScaleSlider.Value = Math.Clamp(config.MinimapScale, MinimapScaleSlider.Minimum, MinimapScaleSlider.Maximum);
         // A hand-edited in-between value shows as the next option up.
@@ -516,7 +517,7 @@ public partial class SettingsWindow : Window
     // ---- Maps ---------------------------------------------------------------
     private void ZoomSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (ZoomLabel != null) ZoomLabel.Text = $"{e.NewValue:0.##}×";
+        if (ZoomLabel != null) ZoomLabel.Text = MinimapWindow.ZoomText(e.NewValue);
     }
 
     private void MinimapScaleSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

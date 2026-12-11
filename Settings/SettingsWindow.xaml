@@ -503,7 +503,7 @@
             <DockPanel Margin="0,8,0,0">
                 <TextBlock Style="{StaticResource SliderLabel}" Text="Centered zoom:"/>
                 <TextBlock x:Name="ZoomLabel" Style="{StaticResource SliderValue}" DockPanel.Dock="Right"/>
-                <Slider Style="{DynamicResource Theme.SliderStyle}" x:Name="ZoomSlider" Minimum="1.25" Maximum="6"
+                <Slider Style="{DynamicResource Theme.SliderStyle}" x:Name="ZoomSlider" Minimum="1.25" Maximum="12"
                         SmallChange="0.25" LargeChange="1" IsMoveToPointEnabled="True"
                         VerticalAlignment="Center" Margin="10,0,6,0"
                         ValueChanged="ZoomSlider_ValueChanged"/>
