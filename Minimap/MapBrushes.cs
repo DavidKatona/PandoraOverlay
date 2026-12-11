@@ -1,4 +1,5 @@
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace PandoraOverlay;
 
@@ -59,8 +60,38 @@ public static class MapBrushes
     // 11): the picture's own sea and the area borders' dark navy look the same
     // in every theme (the owner's rule for the borders, Oct 2 2026).
 
-    /// <summary>The map picture's own sea: the map's background where a view runs past the picture's edge.</summary>
-    public static readonly Brush Sea = Frozen(Color.FromRgb(0x0A, 0x1D, 0x45));
+    /// <summary>
+    /// The map picture's own sea: the map's background where a view runs past
+    /// the picture's edge. Read from the picture's top-left pixel, the corner
+    /// the maps already require to be open sea (`.claude/rules/maps.md`; the
+    /// area generator reads its sea there too), so a new map brings its own.
+    /// Until Nov 29 2026 it was a fixed #0A1D45, darker and more violet than
+    /// the bundled picture's #002452, which drew a visible edge round the
+    /// picture on the zoomed-out map (the owner's screenshot). Lazy: the
+    /// picture is decoded on first use, never just for the palette above.
+    /// </summary>
+    public static Brush Sea => SeaBrush.Value;
+
+    private static readonly Lazy<Brush> SeaBrush = new(() => Frozen(PictureSea()));
+
+    /// <summary>The bundled picture's sea when read last (Nov 29 2026), should reading the corner ever fail: fail soft.</summary>
+    private static readonly Color FallbackSea = Color.FromRgb(0x00, 0x24, 0x52);
+
+    private static Color PictureSea()
+    {
+        try
+        {
+            var corner = new byte[4];
+            new FormatConvertedBitmap(MapCanvas.IslandPicture, PixelFormats.Bgra32, null, 0)
+                .CopyPixels(new System.Windows.Int32Rect(0, 0, 1, 1), corner, 4, 0);
+            return Color.FromRgb(corner[2], corner[1], corner[0]);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            AppLog.Maps.Warning($"The map picture's sea could not be read ({AppLog.Short(ex)}): a fixed one stands in");
+            return FallbackSea;
+        }
+    }
 
     /// <summary>The area borders' dark navy (MapCanvas draws them at 70%).</summary>
     public static readonly Brush AreaBorders = Frozen(Color.FromRgb(0x00, 0x14, 0x30));

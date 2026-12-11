@@ -80,8 +80,22 @@ public class MapThemeTests
     public void TheMapsDataColoursAreNoThemes()
     {
         // The picture's sea and the area borders' navy (MapBrushes): the same in every theme.
-        Assert.Equal(Color.FromRgb(0x0A, 0x1D, 0x45), ((SolidColorBrush)MapBrushes.Sea).Color);
+        _ = System.Windows.Application.Current; // the picture's pack:// address resolves once WPF's Application type is loaded
+        Assert.Equal(PictureCorner(), ((SolidColorBrush)MapBrushes.Sea).Color);
         Assert.Equal(Color.FromRgb(0x00, 0x14, 0x30), ((SolidColorBrush)MapBrushes.AreaBorders).Color);
         Assert.True(MapBrushes.Sea.IsFrozen && MapBrushes.AreaBorders.IsFrozen);
+    }
+
+    /// <summary>
+    /// The sea round the picture is the picture's own, read from the corner the
+    /// maps require to be open sea (`.claude/rules/maps.md`), whatever the map:
+    /// a fixed colour that missed it drew an edge round the picture (Nov 29 2026).
+    /// </summary>
+    private static Color PictureCorner()
+    {
+        var corner = new byte[4];
+        new System.Windows.Media.Imaging.FormatConvertedBitmap(MapCanvas.IslandPicture, PixelFormats.Bgra32, null, 0)
+            .CopyPixels(new System.Windows.Int32Rect(0, 0, 1, 1), corner, 4, 0);
+        return Color.FromRgb(corner[2], corner[1], corner[0]);
     }
 }
