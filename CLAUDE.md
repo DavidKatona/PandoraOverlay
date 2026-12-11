@@ -364,6 +364,27 @@ are in `PandoraClient.cs`, and Prime's and friends' gating in `PollService.cs`.
   no-op. Refresh it after a game patch moves zones (Vulnona's index:
   vulnona.com/game/map/dat.txt), then a patch release. The plan and the owner's
   decisions: `Desktop\Pandora Overlay Files\pandora-zones\PLAN.md`.
+- `tools/base-map/` — `make-base-map.ps1` makes `Assets/map.png` from a
+  hand-downloaded VulnonaMAP picture (the owner's call, Dec 11 2026: a community
+  tool, credited in the README and the CHANGELOG): it redraws the picture into
+  the SITE's calibration frame through world coordinates (VulnonaMAP's placement,
+  read from its page's script, is input: `vulnona-gateway.json`), so every marker
+  keeps the site's calibration, and fills the frame past the picture with its
+  sea; 2000 px by default (the map's zoom limit follows the picture's pixels). It
+  makes no request; a new game patch = a new picture, a run, a look in game, the
+  golden renders, a release. Placed by both sites' formulas the land overlapped
+  92.3% (Dec 11), best at about 62 m east and 25 m south (`-ShiftEast`,
+  `-ShiftSouth`, 0 until a check in game asks).
+- `tools/map-sea/` — `clean-sea.ps1` cleans the open sea of the SITE's map picture (no
+  longer the bundled one since `tools/base-map/`, Dec 11 2026): the
+  site's picture pads the game's textured water with two flat colours, whose
+  seams showed on the zoomed map; it makes the padding the textured sea's own
+  average colour and fades the texture's grain into it over 120 px (land,
+  shallows and the coasts' shadows untouched; the maps' fill beyond the picture
+  reads the new corner, `MapBrushes.Sea`). Run on the site's
+  ORIGINAL picture only (the bundled one is in git at 40e9a25), never on its
+  own output: a second run fades further in, and the script refuses the same
+  file for both. `Assets/map.png` was cleaned by it on Nov 29 2026.
 - `tools/overlay-access/` — `make-access.ps1` turns the site's access header
   (one `name:value` line, from a hidden prompt or the release secret) into the
   scrambled, git-ignored `Assets/overlay-access.bin`; it never prints the line

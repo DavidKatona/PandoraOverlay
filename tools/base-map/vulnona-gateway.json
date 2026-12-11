@@ -1,0 +1,15 @@
+{
+  "Source": "VulnonaMAP (vulnona.com/game/map), community-made: Gateway v0.22.x (Evrima 0.22.164 ~)",
+  "Picture": "https://vulnona.com/game/map/map/Gateway_v0.21.7/base/3.webp",
+  "PictureVersion": "2026.12.24",
+  "CopiedOn": "2026-12-11",
+  "Note": "Read from the map page's own script: $map.dat.now.cfg (min_X = Lat, min_Y = Long, axis_X = H, scale, draw_W, draw_H) and $map.calc.game2map. A game unit is 1/1000 of the in-game Lat/Long, so Long = world X cm / 1000 and Lat = world Y cm / 1000 (as the waypoint packs found); the picture runs Long across and Lat down, at Scale pixels a unit over DrawWidth x DrawHeight, and every size of the picture (base/0 to base/4: 489 to 7800 px) covers that same area.",
+  "Placement": {
+    "MinLong": -505,
+    "MinLat": -607,
+    "Scale": 2.5,
+    "DrawWidth": 2780,
+    "DrawHeight": 2790,
+    "CmPerUnit": 1000
+  }
+}

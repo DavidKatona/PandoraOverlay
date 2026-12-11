@@ -5,6 +5,35 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **A newer, sharper island map.** The map and the minimap now show the
+  community-made VulnonaMAP's picture of Gateway for game 0.22, twice as
+  detailed as before, with the island as it is now (two islets south of Delta
+  Bay are gone, for one). It is lined up with the positions the website sends,
+  so your arrow, waypoints and friends sit where they did. The map also zooms
+  in further before it gets blurry, and the minimap's centered view now goes up
+  to 12× (6× before), in edit mode with the wheel or in Settings › Maps.
+  Thanks to VulnonaMAP's makers.
+
+- **The heatmap no longer greys out the map.** The website's heatmap picture
+  comes with a grey copy of the island and a caption baked in; the overlay now
+  takes only the coloured heat from it and lays that over its own map, on the
+  minimap and the map, at the website's own strength. The map turns grey only
+  under the heat, so even quiet spots stand out from the forest, and keeps its
+  colours everywhere else. The caption (server, players, time) is gone. If the
+  website ever changes how it draws the picture so the heat can't be taken out,
+  the heatmap layer stays empty until it can.
+
+### Fixed
+
+- **No more edges in the map's sea.** Zoomed out or panned to a corner, the sea
+  beyond the map picture was a darker navy than the picture's own, and inside the
+  picture two faint seams showed where the island's water texture ended. The sea
+  beyond the picture now matches it, and the water fades out smoothly instead.
+
 ## [1.45.0] - 2026-11-16
 
 ### Added

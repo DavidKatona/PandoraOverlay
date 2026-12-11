@@ -40,7 +40,7 @@ public partial class BigMapWindow : Window
 {
     private const double SideOfScreen = 0.88;       // the window: a square this share of the monitor's shorter side (D2)
     private const int GlideFrameRate = 30;          // the spike: halves the cost, invisible on a 2.7 s glide
-    private const double ScreenPixelsPerMapPixel = 3; // the sharpness cap: past this the 1000 px picture is just blur
+    private const double ScreenPixelsPerMapPixel = 3; // the sharpness cap: past this the picture is just blur (its pixels set the zoom: about 6.9x on the 2000 px one)
     private const double ZoomStep = 1.15;           // the minimap's wheel step
     private const double SnapRadius = 12;           // a click / hover this close to a marker means it
     private const string Hint = "wheel = zoom  ·  drag = pan  ·  right-click = waypoint menu  ·  Space = centre on me";

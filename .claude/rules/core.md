@@ -67,4 +67,9 @@ paths:
   marker, the player's arrow included) is `MapCalibration.ToFraction` in
   `PandoraClient.cs`, with its comment.
 - The site's map picture is `/assets/map-<hash>.png` (1000×1000); the hash changes per
-  deploy, so a copy is bundled as `Assets/map.png`.
+  deploy. A copy was bundled as `Assets/map.png` from Sep 12 2026 (in git at 40e9a25;
+  its sea cleaned by `tools/map-sea/` on Nov 29). Since Dec 11 2026 `Assets/map.png` is
+  VulnonaMAP's newer picture instead, redrawn into the site's calibration frame by
+  `tools/base-map/make-base-map.ps1` (2000 px), so the calibration still places every
+  marker on it; the site's picture is no longer shown (the heatmap's heat is lifted out
+  of it, `HeatmapLift`).

@@ -52,7 +52,9 @@ public partial class MapCanvas : UserControl
     private const double CacheFrameMargin = 128;
 
     /// <summary>
-    /// The bundled copy of the site's island map (Assets/map.png), decoded
+    /// The bundled island map (Assets/map.png: VulnonaMAP's picture redrawn
+    /// into the site's calibration frame by tools/base-map since Dec 11 2026,
+    /// the site's own picture before), decoded
     /// once at native resolution — so a zoomed view stays sharp — and shared
     /// by every map. Addressed by the overlay's own assembly, as the themes'
     /// fonts are (Theme.FontFamilyOf): the plain pack://application:,,,/
