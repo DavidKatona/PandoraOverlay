@@ -2,7 +2,7 @@
 
 Personal in-game overlay for The Isle: Evrima (Isla Pandora EU server): the
 player's own dino stats in always-on-top widgets, plus a minimap, the map, a
-tray icon and a settings dialog, and since 1.45 a Games window. **v1.45.0 is
+tray icon and a settings dialog, and since 1.45 a Games window. **v1.46.0 is
 released, working, and endorsed by the server team.**
 
 **Where the detail lives.** This file holds only what applies everywhere, and
@@ -490,6 +490,18 @@ The release history is CHANGELOG.md (player-facing; the update card shows it).
 
 **Never tested in a real session** (checked by tests or renders only, or not at
 all) — say so when it matters:
+- From 1.46.0 (no pre-release and no fresh reviewer's read, the owner's call; the
+  owner checked in game the heatmap with its grey backing, the sea and its edge,
+  Port's closed border, the new map lining up with the arrow, the minimap's 12×, the
+  Settings zoom slider, the map at its top zoom, Dino storage's small map, the heatmap
+  and the islands' coasts: "checked everything, things look good", Dec 11 2026): a
+  heatmap picture the lift can't separate, which hides the layer (made-up pictures
+  only; the site's real ones always separated); the lift's ~27 ms per fetch on the UI
+  thread on a weaker PC (timed on the build PC only); the 2000 px map, the map's 6.9×
+  and the minimap's 12× on other PCs and display scales; `MapBrushes.Sea`'s fallback
+  when the picture's corner can't be read (by reading only); area borders near coasts
+  that moved in game 0.22 (`Assets/areas.png` was hand-fitted to the site's older
+  picture; the borders follow it within about 60 m).
 - From 1.45.0 (no pre-release and no fresh reviewer's read of the last work, the
   owner's call; the games were built Nov 14 to 16 2026 on the branch `games`, the
   first part by an unattended run). The owner ran the Release build in game on Nov
@@ -715,6 +727,28 @@ all) — say so when it matters:
   build session's driver, with the real pointer: 28 of 28, Nov 9); other PCs and
   display scales. The owner ran it in game on Nov 10, in Pandora with nobody on
   their dino: the empty Pack and the new control panel ("seems to work well").
+
+SHIPPED in 1.46.0 (Dec 11 2026, no pre-release, the owner's call; built Nov 24 to
+Dec 11 on `main`, one commit a piece; the plan, the measurements and every call:
+`Desktop\Pandora Overlay Files\pandora-heatmap\PLAN.md`): **the heatmap without the
+site's map**: `HeatmapLift` takes the heat alone out of the site's opaque picture
+(over its grey ground, alpha = max − min and the premultiplied heat = pixel − min,
+exact), the caption dropped, a picture that can't be separated hiding the layer, and
+`Compose` lays a grey of our own map only under the heat's footprint, then the heat at
+the site's 55%, so weak heat reads on the forest; **VulnonaMAP's newer island picture**
+(the owner: "a community tool, so we can use it"; credited in the README and the
+CHANGELOG), Gateway for game 0.22, redrawn into the site's calibration frame at 2000 px
+by `tools/base-map/` so every marker keeps the site's calibration (it lined up in
+game, no shift); the map's zoom limit follows the picture's pixels (about 6.9×) and so
+does **the minimap's centered zoom, now up to 12×** (`MinimapWindow.MaxZoom`); the sea
+beyond the picture read from its corner (`MapBrushes.Sea`), and area borders closed
+along the picture's edge (`AreaBorders`). `tools/map-sea/` cleans the site's picture's
+padded sea; it was the bundled map's for two weeks and stays for the site's picture
+only. No endpoint, pace, cookie or process change. Guards: 2265 tests in the app's
+project and 2396 in the games', 0 failed; every theme's baselines re-recorded in both
+modes after the owner's look (the minimap's all, for the new picture; the windows
+mode's Settings › General, Hotkeys, Widgets and Maps, the first three carried since
+1.45), then identical in every theme (646 and 1,207 renders).
 
 SHIPPED in 1.45.0 (Nov 16 2026, no pre-release, the owner's call; built Nov 14 to
 16 on the branch `games` and merged into `main` at 6e6ba85): **games in the overlay**,
@@ -1237,7 +1271,7 @@ The four-features brainstorm (Nov 2–3 2026)
 
 ## Releases
 
-- Current: 1.45.0. The csproj `<Version>` is the single source of truth
+- Current: 1.46.0. The csproj `<Version>` is the single source of truth
   (SemVer: features bump minor, fixes patch); each release is an annotated
   `vX.Y.Z` tag, and pushing it runs `.github/workflows/release.yml`.
 - Never bump the version or tag a release without the owner's explicit "do

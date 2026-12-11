@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.46.0] - 2026-12-11
 
 ### Changed
 
@@ -29,10 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **No more edges in the map's sea.** Zoomed out or panned to a corner, the sea
-  beyond the map picture was a darker navy than the picture's own, and inside the
-  picture two faint seams showed where the island's water texture ended. The sea
-  beyond the picture now matches it, and the water fades out smoothly instead.
+- **No more edge round the map picture.** Zoomed out or panned to a corner, the
+  sea beyond the map picture was a darker navy than the picture's own, so its
+  border showed. It is one sea now.
+- **Area borders are closed at the edge of the map picture.** Where an area's
+  water ran off the picture (east of Port), its outline stopped open; it now runs
+  along the edge.
 
 ## [1.45.0] - 2026-11-16
 
