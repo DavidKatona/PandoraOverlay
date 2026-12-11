@@ -317,12 +317,25 @@ public sealed class AreaMapTests
 
     private static AreaMap Drawn(Func<int, int, string?> colourAt) => AreaMap.FromPixels(100, 100, Pixels(100, colourAt), ThreeAreas)!;
 
+    /// <summary>
+    /// The lines inside a 100 px test map, without those along its frame: the maps here
+    /// are filled to the edge, and an area that touches the picture's edge is closed
+    /// along it (Nov 29 2026), which these tests are not about.
+    /// </summary>
+    private static List<BorderLine> Inside(IReadOnlyList<BorderLine> lines) => lines.Where(l => !OnFrame(l, 100)).ToList();
+
+    /// <summary>Every segment of the line runs along one side of the picture's frame.</summary>
+    private static bool OnFrame(BorderLine line, int size) =>
+        line.Points.Zip(line.Points.Skip(1)).All(s =>
+            (s.First.X == s.Second.X && (s.First.X == 0 || s.First.X == size)) ||
+            (s.First.Y == s.Second.Y && (s.First.Y == 0 || s.First.Y == size)));
+
     [Fact]
     public void ABorderRunsBetweenThePixelsWhereTwoAreasMeet()
     {
         var map = Bands((0, Red), (50, Green));
 
-        var line = Assert.Single(AreaBorders.Trace(map));
+        var line = Assert.Single(Inside(AreaBorders.Trace(map)));
 
         Assert.Equal(new[] { 0, 1 }, new[] { line.A, line.B }.OrderBy(a => a)); // and it knows what it separates
 
@@ -334,11 +347,18 @@ public sealed class AreaMapTests
     {
         var strait = Bands((0, Red), (40, null), (60, Green)); // open water between two areas: each has its own edge
 
-        var lines = AreaBorders.Trace(strait);
-        var xs = lines.Select(l => l.Points[0].X).OrderBy(x => x);
+        var lines = Inside(AreaBorders.Trace(strait));
 
-        Assert.Equal(new[] { 40.0, 60.0 }, xs);
-        Assert.All(lines, l => Assert.True(l.Touches(AreaMap.None))); // each is an area's edge to nothing
+        // One closed outline per area (its edge to the water, then round the picture's frame): Red's
+        // runs down x = 40, Green's down x = 60, and each is an area's edge to nothing.
+        Assert.Equal(2, lines.Count);
+        Assert.All(lines, l => Assert.True(l.Touches(AreaMap.None)));
+        var red = Assert.Single(lines, l => l.Touches(0)).Points;
+        var green = Assert.Single(lines, l => l.Touches(1)).Points;
+        Assert.Contains((40.0, 0.0), red);
+        Assert.Contains((40.0, 100.0), red);
+        Assert.Contains((60.0, 0.0), green);
+        Assert.Contains((60.0, 100.0), green);
     }
 
     [Fact]
@@ -346,7 +366,7 @@ public sealed class AreaMapTests
     {
         var map = Drawn((x, y) => x < y ? Red : Green); // a diagonal border: on the grid, a staircase of 199 steps
 
-        var line = Assert.Single(AreaBorders.Trace(map)).Points;
+        var line = Assert.Single(Inside(AreaBorders.Trace(map))).Points;
 
         Assert.Equal(2, line.Count);
         Assert.All(line, p => Assert.True(Math.Abs(p.X - p.Y) <= 1)); // both ends on the diagonal
@@ -357,7 +377,7 @@ public sealed class AreaMapTests
     {
         var map = Drawn((x, y) => y >= 50 ? Blue : x < 50 ? Red : Green); // three areas meet at (50, 50)
 
-        var lines = AreaBorders.Trace(map);
+        var lines = Inside(AreaBorders.Trace(map));
 
         Assert.Equal(3, lines.Count);
         Assert.All(lines, l => Assert.True(l.Points[0] == (50, 50) || l.Points[^1] == (50, 50)));
@@ -376,6 +396,34 @@ public sealed class AreaMapTests
         Assert.Equal(loop[0], loop[^1]);
         Assert.True(loop.Count >= 5);                               // its four corners and back, not collapsed
         Assert.All(loop, p => Assert.True(p.X is 30 or 70 || p.Y is 30 or 70)); // every point on the square's edge
+    }
+
+    [Fact]
+    public void AnAreaThatRunsOffThePictureIsClosedAlongItsEdge()
+    {
+        // A coast's water reaching the right edge: beyond the picture is "no area", like open sea,
+        // so the outline runs down the edge instead of stopping open there (it showed as a cut once
+        // the sea beyond the picture matched the picture's own, Nov 29 2026).
+        var map = Drawn((x, y) => x >= 80 && y is >= 30 and < 70 ? Red : null);
+
+        var line = Assert.Single(AreaBorders.Trace(map));
+        var loop = line.Points;
+
+        Assert.Equal(loop[0], loop[^1]);                         // closed
+        Assert.Contains((100.0, 30.0), loop);                    // along the picture's edge, corner to corner
+        Assert.Contains((100.0, 70.0), loop);
+        Assert.True(line.Touches(AreaMap.None) && line.Touches(0)); // the area against nothing
+    }
+
+    [Fact]
+    public void AMapFilledToItsEdgeIsFramedToo()
+    {
+        var map = Bands((0, Red), (50, Green));
+
+        var frame = AreaBorders.Trace(map).Where(l => OnFrame(l, 100)).ToList();
+
+        Assert.All(frame, l => Assert.True(l.Touches(AreaMap.None)));
+        Assert.Equal(400.0, frame.Sum(l => l.Points.Zip(l.Points.Skip(1)).Sum(s => Math.Abs(s.Second.X - s.First.X) + Math.Abs(s.Second.Y - s.First.Y)))); // the whole frame, 4 × 100
     }
 
     // ---- The map that ships -------------------------------------------------------------

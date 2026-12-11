@@ -14,9 +14,9 @@ public sealed record BorderLine(IReadOnlyList<(double X, double Y)> Points, int 
 /// <summary>
 /// The borders of an area map as LINES, for the minimap's optional border
 /// layer. ONE RULE, every edge: a border runs between two neighbouring
-/// pixels that belong to different things — another area, or none — so each
-/// area comes out as a closed shape, its water included, exactly what the
-/// lookup uses. The edges are traced into chains (from junction to
+/// pixels that belong to different things — another area, or none, and
+/// beyond the picture's edge is none — so each area comes out as a closed
+/// shape, its water included, exactly what the lookup uses. The edges are traced into chains (from junction to
 /// junction, and closed loops), and each chain is then straightened: on a
 /// pixel grid a slanted border is a staircase, and drawn as pixels and
 /// stretched with the map it looked low-res at 5–6× zoom; as a line through
@@ -46,16 +46,22 @@ public static class AreaBorders
         var n = map.Size;
         var w = n + 1; // corners per row
         // An edge is named by its left / upper corner: Across[c] runs right from c, Down[c] runs down from c.
+        // Every edge is looked at, the picture's own frame included: outside the picture is "no area"
+        // (IndexAtPixel), like open sea, so an area that runs off the picture is closed along its edge.
+        // Until Nov 29 2026 the frame was skipped, and an area whose water ran off the picture (one
+        // coastal area's octagon on the bundled map) was left open there; with the sea beyond the picture
+        // matched to the picture's own (MapBrushes.Sea, tools/map-sea) the gap showed as a cut.
         var across = new bool[w * w];
         var down = new bool[w * w];
         for (var y = 0; y < n; y++)
         {
+            for (var x = 0; x <= n; x++)
+                if (map.IndexAtPixel(x - 1, y) != map.IndexAtPixel(x, y)) down[y * w + x] = true;     // between a pixel and the one to its left
+        }
+        for (var y = 0; y <= n; y++)
+        {
             for (var x = 0; x < n; x++)
-            {
-                var here = map.IndexAtPixel(x, y);
-                if (x < n - 1 && map.IndexAtPixel(x + 1, y) != here) down[y * w + x + 1] = true;     // between this pixel and the one to its right
-                if (y < n - 1 && map.IndexAtPixel(x, y + 1) != here) across[(y + 1) * w + x] = true; // between this pixel and the one below
-            }
+                if (map.IndexAtPixel(x, y - 1) != map.IndexAtPixel(x, y)) across[y * w + x] = true;   // between a pixel and the one above
         }
 
         var acrossDone = new bool[w * w];
